@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis finanzas</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#16222a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f1;--card:#fff;--ink:#16222a;--mute:#5d6b73;--line:#d6dfdd;--inc:#1f7a5c;--exp:#c2410c;--bal:#16222a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171b;--card:#18242a;--ink:#e8f0ee;--mute:#93a4ab;--line:#2a3a41;--inc:#4cc9a0;--exp:#ff8a5c;--bal:#e8f0ee}}
+:root[data-theme="dark"]{--bg:#0f171b;--card:#18242a;--ink:#e8f0ee;--mute:#93a4ab;--line:#2a3a41;--inc:#4cc9a0;--exp:#ff8a5c;--bal:#e8f0ee}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
+h1{margin:0;font-weight:800;font-size:28px;letter-spacing:-.02em}
+h2{margin:0 0 10px;font-size:16px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(3,1fr);margin-bottom:14px}
+.kpi small{color:var(--mute)}
+.kpi b{display:block;font-size:clamp(20px,4.6vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.inc{color:var(--inc)}.exp{color:var(--exp)}
+.two{grid-template-columns:1fr 1fr;margin-bottom:14px}
+@media(max-width:720px){.two{grid-template-columns:1fr}.kpis{gap:8px}.kpi{padding:12px}}
+label{display:block;font-size:13px;color:var(--mute)}
+input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+input,select{width:100%}
+#a{font-size:22px;font-weight:600}
+button{cursor:pointer;background:var(--ink);color:var(--bg);border:0;font-weight:600}
+button.ghost{background:none;color:var(--mute);border:0;min-height:32px;padding:4px 8px}
+:focus-visible{outline:2px solid var(--inc);outline-offset:2px}
+form{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end}
+form .full{grid-column:1/-1}
+@media(max-width:720px){form{grid-template-columns:1fr 1fr}}
+.seg{display:flex;gap:6px}.seg label{flex:1;margin:0}
+.seg input{position:absolute;opacity:0;width:0}
+.seg span{display:block;text-align:center;padding:9px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink)}
+.seg input:checked+span.i{background:var(--inc);color:var(--bg);border-color:var(--inc)}
+.seg input:checked+span.g{background:var(--exp);color:var(--bg);border-color:var(--exp)}
+.seg input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.bar{margin:8px 0}.bar div.t{display:flex;justify-content:space-between;font-size:14px}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--exp);margin-top:3px}
+.bar i.in{background:var(--inc)}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li small{color:var(--mute);display:block}
+.empty{color:var(--mute);padding:10px 0}
+.scroll{overflow-x:auto}
+svg text{fill:var(--mute);font:11px "Bricolage Grotesque",system-ui,sans-serif}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend s{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Mis finanzas</h1>
+  <div style="display:flex;gap:8px">
+    <div><label for="mes">Mes</label><input type="month" id="mes"></div>
+    <div style="width:80px"><label for="mon">Moneda</label><input id="mon" maxlength="4" value="S/"></div>
+  </div>
+  <small id="est" style="flex-basis:100%;color:var(--mute)">Guardado solo en este dispositivo</small>
+  <div style="flex-basis:100%;display:flex;gap:8px;align-items:center">
+    <button type="button" class="ghost" id="exp">Exportar copia</button>
+    <label class="ghost" style="cursor:pointer;padding:4px 8px;margin:0">Importar copia<input type="file" id="imp" accept="application/json" hidden></label>
+  </div>
+</header>
+
+<section class="grid kpis" aria-label="Resumen del mes">
+  <div class="card kpi"><small>Ingresos</small><b class="inc" id="kI">0</b></div>
+  <div class="card kpi"><small>Gastos</small><b class="exp" id="kG">0</b></div>
+  <div class="card kpi"><small>Balance</small><b id="kB">0</b></div>
+</section>
+
+<section class="card" style="margin-bottom:14px">
+  <h2>Registrar movimiento</h2>
+  <form id="f">
+    <div class="full seg" role="radiogroup" aria-label="Tipo">
+      <label><input type="radio" name="t" value="g" checked><span class="g">Gasto</span></label>
+      <label><input type="radio" name="t" value="i"><span class="i">Ingreso</span></label>
+    </div>
+    <div><label for="a">Monto</label><input id="a" type="number" step="0.01" min="0.01" required inputmode="decimal"></div>
+    <div><label for="c">Categoría</label><select id="c"></select></div>
+    <div><label for="d">Fecha</label><input id="d" type="date" required></div>
+    <div><label for="n">Nota</label><input id="n" maxlength="60" placeholder="Opcional"></div>
+    <div class="full"><button type="submit">Guardar movimiento</button></div>
+  </form>
+</section>
+
+<section class="grid two">
+  <div class="card"><h2>Gastos por categoría</h2><div id="cats"></div></div>
+  <div class="card"><h2>Últimos 6 meses</h2><div class="scroll" id="chart"></div>
+    <div class="legend"><span><s style="background:var(--inc)"></s>Ingresos</span><span><s style="background:var(--exp)"></s>Gastos</span></div></div>
+</section>
+
+<section class="card">
+  <h2>Movimientos del mes</h2>
+  <ul id="list"></ul>
+</section>
+</main>
+
+<script>
+const CATS={g:["Comida","Transporte","Vivienda","Servicios","Salud","Ocio","Otros"],i:["Sueldo","Freelance","Otros"]};
+const KEY="finanzas-v1";
+let tx=[],store=null;
+try{tx=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){tx=[]}
+const localTx=tx.slice();
+const est=t=>{const e=document.getElementById("est");if(e)e.textContent=t};
+async function addTx(x){
+  if(store){try{await store.doc(String(x.id)).set(x);return}catch(e){est("No se pudo guardar en la nube")}}
+  tx.push(x);save();
+}
+async function delTx(id){
+  if(store){try{await store.doc(String(id)).delete();return}catch(e){est("No se pudo eliminar en la nube")}}
+  tx=tx.filter(t=>t.id!==id);save();
+}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(tx))}catch(e){}};
+const today=new Date(),pad=n=>String(n).padStart(2,"0");
+const ym=d=>d.getFullYear()+"-"+pad(d.getMonth()+1);
+$("mes").value=ym(today);
+$("d").value=ym(today)+"-"+pad(today.getDate());
+try{$("mon").value=localStorage.getItem(KEY+"-mon")||"S/"}catch(e){}
+const money=v=>$("mon").value+" "+v.toLocaleString("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const type=()=>document.querySelector('input[name=t]:checked').value;
+
+function fillCats(){$("c").innerHTML=CATS[type()].map(c=>`<option>${c}</option>`).join("")}
+document.querySelectorAll('input[name=t]').forEach(r=>r.onchange=fillCats);fillCats();
+
+$("f").onsubmit=e=>{
+  e.preventDefault();
+  const a=parseFloat($("a").value);if(!(a>0))return;
+  addTx({id:Date.now(),t:type(),a,c:$("c").value,d:$("d").value,n:$("n").value.trim()}).then(render);
+  $("a").value="";$("n").value="";$("a").focus();
+  if($("d").value.slice(0,7)!==$("mes").value)$("mes").value=$("d").value.slice(0,7);
+  render();
+};
+$("mes").onchange=render;
+$("mon").onchange=()=>{try{localStorage.setItem(KEY+"-mon",$("mon").value)}catch(e){}render()};
+
+const sum=(arr,t)=>arr.filter(x=>x.t===t).reduce((s,x)=>s+x.a,0);
+
+function render(){
+  const m=$("mes").value||ym(today);
+  const cur=tx.filter(x=>x.d.slice(0,7)===m);
+  const I=sum(cur,"i"),G=sum(cur,"g"),B=I-G;
+  $("kI").textContent=money(I);$("kG").textContent=money(G);
+  $("kB").textContent=money(B);$("kB").className=B<0?"exp":"inc";
+
+  // categorías de gasto
+  const by={};cur.filter(x=>x.t==="g").forEach(x=>by[x.c]=(by[x.c]||0)+x.a);
+  const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  $("cats").innerHTML=rows.length?rows.map(([c,v])=>
+    `<div class="bar"><div class="t"><span>${c}</span><span>${money(v)} (${Math.round(v/G*100)}%)</span></div><i style="width:${v/G*100}%"></i></div>`).join("")
+    :'<div class="empty">Aún no hay gastos este mes.</div>';
+
+  // gráfico 6 meses
+  const [y,mo]=m.split("-").map(Number);
+  const ms=[];for(let k=5;k>=0;k--){const d=new Date(y,mo-1-k,1);ms.push(ym(d))}
+  const data=ms.map(k=>{const s=tx.filter(x=>x.d.slice(0,7)===k);return{k,i:sum(s,"i"),g:sum(s,"g")}});
+  const max=Math.max(1,...data.flatMap(d=>[d.i,d.g]));
+  const W=420,H=170,bw=18,gap=(W-6*bw*2)/6;
+  const names=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  let svg=`<svg viewBox="0 0 ${W} ${H+20}" width="100%" style="min-width:320px" role="img" aria-label="Ingresos y gastos de los últimos seis meses">`;
+  data.forEach((d,j)=>{
+    const x=gap/2+j*(bw*2+gap),hi=d.i/max*H,hg=d.g/max*H;
+    svg+=`<rect x="${x}" y="${H-hi}" width="${bw}" height="${hi}" rx="3" fill="var(--inc)"/>`;
+    svg+=`<rect x="${x+bw}" y="${H-hg}" width="${bw}" height="${hg}" rx="3" fill="var(--exp)"/>`;
+    svg+=`<text x="${x+bw}" y="${H+15}" text-anchor="middle">${names[+d.k.slice(5)-1]}</text>`;
+  });
+  $("chart").innerHTML=svg+"</svg>";
+
+  // lista
+  const list=cur.slice().sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
+  const ul=$("list");ul.innerHTML="";
+  if(!list.length){ul.innerHTML='<li class="empty" style="display:block">Sin movimientos. Registra el primero arriba.</li>';return}
+  list.forEach(x=>{
+    const li=document.createElement("li");
+    const left=document.createElement("div");
+    left.textContent=x.c;
+    const sm=document.createElement("small");
+    sm.textContent=x.d.split("-").reverse().join("/")+(x.n?" · "+x.n:"");
+    left.appendChild(sm);
+    const amt=document.createElement("b");
+    amt.className=x.t==="i"?"inc":"exp";
+    amt.textContent=(x.t==="i"?"+":"−")+money(x.a);
+    const del=document.createElement("button");
+    del.className="ghost";del.textContent="Eliminar";
+    del.setAttribute("aria-label","Eliminar "+x.c);
+    del.onclick=()=>delTx(x.id).then(render);
+    li.append(left,amt,del);ul.appendChild(li);
+  });
+}
+render();
+
+// Copia de seguridad
+$("exp").onclick=()=>{
+  const b=new Blob([JSON.stringify(tx)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);
+  a.download="finanzas-"+new Date().toISOString().slice(0,10)+".json";a.click();
+};
+$("imp").onchange=async e=>{
+  try{
+    const arr=JSON.parse(await e.target.files[0].text());
+    if(!Array.isArray(arr))throw 0;
+    const ids=new Set(tx.map(x=>x.id));
+    arr.filter(x=>x&&x.id&&x.a>0&&!ids.has(x.id)).forEach(x=>tx.push(x));
+    save();render();est("Copia importada");
+  }catch(err){est("Archivo no válido")}
+  e.target.value="";
+};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
